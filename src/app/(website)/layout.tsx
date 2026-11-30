@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
-
+import Script from 'next/script';
 import './globals.css';
 
 import Topbar from '../../components/Topbar';
@@ -42,6 +42,20 @@ export default function RootLayout({
 
             <body className="flex min-h-full flex-col">
 
+                <Script
+                    async
+                    src="https://www.googletagmanager.com/gtm.js?id=GTM-WLBF9CGK"
+                    strategy="afterInteractive"
+                />
+
+                <Script id="gtm-data-layer" strategy="afterInteractive">
+                    {`
+                        window.dataLayer = window.dataLayer || [];
+                        function gtag(){dataLayer.push(arguments);}
+                        gtag('js', new Date());
+                    `}
+                </Script>
+
                 <ModuraPageLoader>
 
                     <Topbar />
@@ -54,7 +68,7 @@ export default function RootLayout({
 
                     <Footer />
 
-                    <WhatsAppFloat />
+                    {/* <WhatsAppFloat /> */}
 
                 </ModuraPageLoader>
 

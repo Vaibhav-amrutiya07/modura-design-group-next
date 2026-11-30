@@ -44,7 +44,7 @@ export default function Topbar() {
                         <div className="bg-modura-secondary flex h-full items-center">
                             {/* EMAIL */}
                             <Link
-                                href="mailto:info@moduradesigngroup.com"
+                                href="mailto:info@moduradesignengineering.com"
                                 className="group border-modura-secondary-light text-modura-white hover:bg-modura-secondary-dark relative flex h-full items-center gap-3 border-r px-5"
                             >
                                 <span className="border-modura-secondary-light text-modura-white group-hover:border-modura-white group-hover:bg-modura-white group-hover:text-modura-primary flex h-8 w-8 items-center justify-center rounded-3xl border text-[15px] transition-all duration-300">
@@ -53,13 +53,13 @@ export default function Topbar() {
 
                                 <div className="flex flex-col leading-none">
                                     <span className="text-modura-white text-[12px] font-semibold tracking-[0.01em]">
-                                        info@moduradesigngroup.com
+                                        info@moduradesignengineering.com
                                     </span>
                                 </div>
                             </Link>
 
                             {/* PHONE */}
-                            <Link
+                            {/* <Link
                                 href="tel:+910000000000"
                                 className="group border-modura-secondary-light text-modura-white hover:bg-modura-secondary-dark relative flex h-full items-center gap-3 border-r px-5"
                             >
@@ -72,7 +72,7 @@ export default function Topbar() {
                                         +91 00000 00000
                                     </span>
                                 </div>
-                            </Link>
+                            </Link> */}
                         </div>
 
                         {/* SOCIAL MEDIA */}

@@ -944,7 +944,7 @@ export default function ContactClient() {
                                     {/* EMAIL */}
 
                                     <a
-                                        href="mailto:info@moduradesigngroup.com"
+                                        href="mailto:info@moduradesignengineering.com"
                                         className="
                     group
                     relative
@@ -1030,7 +1030,7 @@ export default function ContactClient() {
                             text-modura-secondary-light
                         "
                                             >
-                                                info@moduradesigngroup.com
+                                                info@moduradesignengineering.com
                                             </span>
 
                                         </span>
@@ -1043,7 +1043,7 @@ export default function ContactClient() {
 
                                     {/* PHONE */}
 
-                                    <a
+                                    {/* <a
                                         href="tel:+910000000000"
                                         className="
                     group
@@ -1136,7 +1136,7 @@ export default function ContactClient() {
 
 
 
-                                    </a>
+                                    </a> */}
 
 
                                     {/* OFFICE */}
