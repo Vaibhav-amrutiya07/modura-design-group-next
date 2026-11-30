@@ -1832,15 +1832,16 @@ export default function CareerClient() {
                                         </span>
                                     </div>
 
-                                    <p
+                                    <Link
+                                        href="mailto:info@moduradesignengineering.com"
                                         className="
                                             mt-2
                                             text-sm
                                             text-modura-secondary
                                         "
                                     >
-                                        careers@moduradesigngroup.com
-                                    </p>
+                                        info@moduradesignengineering.com
+                                    </Link>
                                 </div>
                             </div>
 

@@ -279,7 +279,7 @@ const Footer = () => {
                         <div className="space-y-5">
                             {/* PHONE */}
 
-                            <a
+                            {/* <a
                                 href="tel:+919876543210"
 
                                 className="contact-item group flex items-start gap-4"
@@ -295,12 +295,12 @@ const Footer = () => {
                                         +91 98765 43210
                                     </p>
                                 </div>
-                            </a>
+                            </a> */}
 
                             {/* EMAIL */}
 
                             <a
-                                href="mailto:info@modura.com"
+                                href="mailto:info@moduradesignengineering.com"
 
                                 className="contact-item group flex items-start gap-4"
                             >
@@ -312,7 +312,7 @@ const Footer = () => {
                                     </p>
 
                                     <p className="text-modura-gray-200 mt-1 text-[14px] transition-colors group-hover:text-white">
-                                        info@modura.com
+                                        info@moduradesignengineering.com
                                     </p>
                                 </div>
                             </a>
