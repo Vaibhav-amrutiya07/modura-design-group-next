@@ -32,7 +32,7 @@ const ServicesSection = ({
 }: ServicesSectionProps) => {
     const sectionRef = useRef<HTMLElement | null>(null);
 
-    const [isVisible, setIsVisible] = useState(false);
+    const [isVisible, setIsVisible] = useState(true);
 
     /* =========================================================
         SCROLL REVEAL ANIMATION

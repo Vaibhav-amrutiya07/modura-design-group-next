@@ -21,7 +21,7 @@ import breadcrumb from '@/app/(website)/assets/images/breadcrumb.jpg';
 gsap.registerPlugin(ScrollTrigger);
 
 
-interface Blog {
+export interface Blog {
     id: number;
     title: string;
     slug: string;
@@ -48,10 +48,10 @@ const getShortDescription = (html: string, limit = 130) => {
    BLOG PAGE
 ========================================================= */
 
-export default function BlogClient() {
+export default function BlogClient({ initialBlogs, initialTotalPages }: { initialBlogs: Blog[]; initialTotalPages: number }) {
     const sectionRef = useRef<HTMLDivElement | null>(null);
-    const [blogs, setBlogs] = useState<Blog[]>([]);
-    const [totalPages, setTotalPages] = useState(1);
+    const [blogs, setBlogs] = useState<Blog[]>(initialBlogs);
+    const [totalPages, setTotalPages] = useState(initialTotalPages);
 
     const blogsPerPage = 6;
     const [currentPage, setCurrentPage] = useState(1);
@@ -146,6 +146,11 @@ export default function BlogClient() {
 
 
     useEffect(() => {
+        if (currentPage === 1) {
+            setBlogs(initialBlogs);
+            setTotalPages(initialTotalPages);
+            return;
+        }
         const controller = new AbortController();
 
         const fetchBlogs = async () => {
@@ -177,7 +182,7 @@ export default function BlogClient() {
         fetchBlogs();
 
         return () => controller.abort();
-    }, [currentPage]);
+    }, [currentPage, initialBlogs, initialTotalPages]);
 
     return (
         <>

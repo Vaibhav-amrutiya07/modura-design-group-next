@@ -319,6 +319,7 @@ export default function ContactClient() {
             ===================================================== */}
 
             <Breadcrumb
+                headingTag="h2"
                 title="Contact"
                 image={breadcrumb.src}
             />

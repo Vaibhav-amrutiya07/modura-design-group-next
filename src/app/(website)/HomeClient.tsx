@@ -1,8 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import axios from 'axios';
-import { apiUrl } from '@/app/(website)/config';
 
 import Image from 'next/image';
 import HeroSection from '../../components/HeroSection';
@@ -67,89 +64,18 @@ interface HomePortfolio {
 }
 
 
-export default function Home() {
+export interface HomeData {
+    services: HomeService[];
+    counters: HomeCounters | null;
+    clients: HomeClient[];
+    testimonials: HomeTestimonial[];
+    blogs: HomeBlog[];
+    portfolios: HomePortfolio[];
+}
 
-    const [homeData, setHomeData] = useState<{
-        services: HomeService[];
-        counters: HomeCounters | null;
-        clients: HomeClient[];
-        testimonials: HomeTestimonial[];
-        blogs: HomeBlog[];
-        portfolios: HomePortfolio[];
-    }>({
-        services: [],
-        counters: null,
-        clients: [],
-        testimonials: [],
-        blogs: [],
-        portfolios: [],
-    });
+export default function Home({ homeData }: { homeData: HomeData }) {
+    const homeLoading = false;
 
-    const [homeLoading, setHomeLoading] = useState(true);
-
-
-
-    useEffect(() => {
-        const controller = new AbortController();
-
-        const fetchHomeData = async () => {
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/home`,
-                    {},
-                    {
-                        signal: controller.signal,
-                    }
-                );
-
-                if (controller.signal.aborted) return;
-
-                if (
-                    response.data?.success === true &&
-                    response.data?.data
-                ) {
-                    setHomeData({
-                        services: Array.isArray(response.data.data.services)
-                            ? response.data.data.services
-                            : [],
-
-                        counters: response.data.data.counters ?? null,
-
-                        clients: Array.isArray(response.data.data.clients)
-                            ? response.data.data.clients
-                            : [],
-
-                        testimonials: Array.isArray(response.data.data.testimonials)
-                            ? response.data.data.testimonials
-                            : [],
-
-                        blogs: Array.isArray(response.data.data.blogs)
-                            ? response.data.data.blogs
-                            : [],
-
-                        portfolios: Array.isArray(response.data.data.portfolios)
-                            ? response.data.data.portfolios
-                            : [],
-                    });
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('Home API Error:', error);
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setHomeLoading(false);
-                }
-            }
-        };
-
-        
-
-        fetchHomeData();
-        
-
-        return () => controller.abort();
-    }, []);
 
 
 

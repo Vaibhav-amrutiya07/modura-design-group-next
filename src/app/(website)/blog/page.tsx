@@ -1,3 +1,5 @@
+import { getPublicData } from "@/lib/public-data";
+import type { Blog } from "./BlogClient";
 
 import type { Metadata } from "next";
 
@@ -16,12 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Blog Page
-export default function BlogPage() {
+export default async function BlogPage() {
+  const data = await getPublicData<{ items: Blog[]; pagination?: { totalPages: number } }>("blogs", { page: 1, limit: 6 });
+  const blogs = Array.isArray(data?.items) ? data.items : [];
   return (
     <>
       <SeoJsonLd pageKey="blog" />
 
-      <BlogClient />
+      <BlogClient initialBlogs={blogs} initialTotalPages={data?.pagination?.totalPages ?? 1} />
     </>
   );
 }

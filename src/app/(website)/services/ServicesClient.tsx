@@ -2,15 +2,13 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import axios from 'axios';
+import { useState } from 'react';
 
-import { apiUrl } from '@/app/(website)/config';
 
 import Breadcrumb from '../../../components/Breadcrumb';
 import breadcrumb from '@/app/(website)/assets/images/breadcrumb.jpg';
 
-interface ServiceItem {
+export interface ServiceItem {
     id: number;
     title: string;
     slug: string;
@@ -19,9 +17,8 @@ interface ServiceItem {
 
 const SERVICES_PER_PAGE = 16;
 
-export default function ServicesClient() {
-    const [services, setServices] = useState<ServiceItem[]>([]);
-    const [loading, setLoading] = useState(true);
+export default function ServicesClient({ services }: { services: ServiceItem[] }) {
+    const loading = false;
 
     // ============================================
     // PAGINATION
@@ -29,49 +26,7 @@ export default function ServicesClient() {
 
     const [currentPage, setCurrentPage] = useState(1);
 
-    useEffect(() => {
-        const controller = new AbortController();
 
-        const fetchServices = async () => {
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/services`,
-                    {},
-                    {
-                        signal: controller.signal,
-                    }
-                );
-
-                if (controller.signal.aborted) return;
-
-                if (
-                    response.data?.success === true &&
-                    Array.isArray(response.data?.data)
-                ) {
-                    setServices(response.data.data);
-                    setCurrentPage(1);
-                } else {
-                    setServices([]);
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('Services API Error:', error);
-
-                    if (!controller.signal.aborted) {
-                        setServices([]);
-                    }
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setLoading(false);
-                }
-            }
-        };
-
-        fetchServices();
-
-        return () => controller.abort();
-    }, []);
 
     // ============================================
     // TOTAL PAGES
@@ -122,6 +77,7 @@ export default function ServicesClient() {
             ================================================= */}
 
             <Breadcrumb
+                headingTag="h2"
                 title="Services"
                 image={breadcrumb.src}
             />

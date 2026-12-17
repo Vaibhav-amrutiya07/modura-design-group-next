@@ -3,8 +3,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from 'next/image';
 import Link from "next/link";
-import { useParams } from 'next/navigation';
-import api from '@/lib/admin/api';
 
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Navigation, Pagination } from 'swiper/modules';
@@ -74,7 +72,7 @@ type ProjectAlbum = {
     images: string[];
 };
 
-type PortfolioItem = {
+export type PortfolioItem = {
     id: number;
     title: string;
     slug: string;
@@ -115,27 +113,9 @@ type PortfolioResponse = {
    COMPONENT
 ========================================================= */
 
-export default function PortfolioClient() {
-
-    const params = useParams();
-
-    const categorySlug =
-        typeof params?.slug === "string"
-            ? params.slug
-            : "";
-
-    /* =====================================================
-       ACTIVE TAB
-    ===================================================== */
-
-    const [activeTab, setActiveTab] = useState<'3d' | '2d'>('3d');
-    const [portfolioItems, setPortfolioItems] = useState<
-        PortfolioItem[]
-    >([]);
-
-    const [loading, setLoading] = useState(true);
-
-    const [apiError, setApiError] = useState<string | null>(null);
+export default function PortfolioClient({ items3d, items2d, categoryName }: { items3d: PortfolioItem[]; items2d: PortfolioItem[]; categoryName: string }) {
+    const [activeTab, setActiveTab] = useState<'3d' | '2d'>(items3d.length || !items2d.length ? '3d' : '2d');
+    const portfolioItems = activeTab === '3d' ? items3d : items2d;
 
     /* =====================================================
        POPUP
@@ -385,45 +365,6 @@ const projectAlbums: ProjectAlbum[] = (() => {
     }, [selectedAlbum]);
 
 
-    useEffect(() => {
-        if (!categorySlug) return;
-
-        const fetchPortfolio = async () => {
-            try {
-                setLoading(true);
-                setApiError(null);
-
-                const response = await api.post<PortfolioResponse>(
-                    "/portfolios",
-                    {
-                        category: categorySlug,
-                        type: activeTab,
-                    }
-                );
-
-                setPortfolioItems(
-                    response.data?.data?.items ?? []
-                );
-            } catch (error) {
-                console.error(
-                    "Failed to load portfolio:",
-                    error
-                );
-
-                setPortfolioItems([]);
-                setApiError(
-                    "Failed to load portfolio data."
-                );
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchPortfolio();
-    }, [categorySlug, activeTab]);
-
-    
-
     return (
         <>
 
@@ -432,7 +373,7 @@ const projectAlbums: ProjectAlbum[] = (() => {
             ================================================= */}
 
             <Breadcrumb
-                title="Portfolio"
+                title={categoryName}
                 image={breadcrumb.src}
             />
 

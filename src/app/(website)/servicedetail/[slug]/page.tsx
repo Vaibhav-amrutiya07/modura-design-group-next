@@ -1,7 +1,9 @@
+import { notFound } from "next/navigation";
+import { cleanContentHtml } from "@/lib/content-html";
 
 import type { Metadata } from "next";
 
-import ServiceDetailClient from "./ServiceDetailClient";
+import ServiceDetailClient, { type ServiceDetail } from "./ServiceDetailClient";
 import ServiceDetailJsonLd from "@/components/ServiceDetailJsonLd";
 import { getServiceDetailSeo } from "@/lib/seo";
 
@@ -288,11 +290,20 @@ export default async function ServiceDetailPage({
   params,
 }: PageProps) {
   const { slug } = await params;
+  const raw = await getServiceDetailSeo(slug);
+  if (!raw) notFound();
+  const service: ServiceDetail = {
+    ...raw, description: cleanContentHtml(raw.description),
+    category: raw.category ?? null,
+    faqs: Array.isArray(raw.faqs) ? raw.faqs : [],
+    blogs: (Array.isArray(raw.blogs) ? raw.blogs : []).filter(blog => blog.slug)
+      .sort((a,b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()).slice(0,3),
+  };
 
   return (
     <>
       <ServiceDetailJsonLd slug={slug} />
-      <ServiceDetailClient key={slug} />
+      <ServiceDetailClient key={slug} service={service} />
     </>
   );
 }

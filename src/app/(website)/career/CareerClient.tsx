@@ -31,7 +31,7 @@ import careerImage from '@/app/(website)/assets/images/about-1.jpg';
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface CareerPosition {
+export interface CareerPosition {
     id: number;
     jobTitle: string;
     slug: string;
@@ -92,10 +92,9 @@ function splitLines(value: string | null): string[] {
         .filter(Boolean);
 }
 
-export default function CareerClient() {
+export default function CareerClient({ positions }: { positions: CareerPosition[] }) {
     const [resume, setResume] = useState<File | null>(null);
     const router = useRouter();
-    const [positions, setPositions] = useState<CareerPosition[]>([]);
     const [selectedCareerId, setSelectedCareerId] = useState<number | null>(null);
 
     const [formData, setFormData] = useState({
@@ -112,7 +111,7 @@ export default function CareerClient() {
     });
 
     const [errors, setErrors] = useState<Record<string, string>>({});
-    const [loadingPositions, setLoadingPositions] = useState(true);
+    const loadingPositions = false;
     const [submitting, setSubmitting] = useState(false);
     const [captcha, setCaptcha] = useState({
         question: '',
@@ -147,34 +146,7 @@ export default function CareerClient() {
 
 
     // career api 
-    useEffect(() => {
-        const fetchCareers = async () => {
-            try {
-                setLoadingPositions(true);
 
-                const response = await axios.post(
-                    `${apiUrl}/careers`,
-                    {}
-                );
-
-                if (
-                    response.data?.success === true &&
-                    Array.isArray(response.data?.data)
-                ) {
-                    setPositions(response.data.data);
-                } else {
-                    setPositions([]);
-                }
-            } catch (error) {
-                console.error('Careers API Error:', error);
-                setPositions([]);
-            } finally {
-                setLoadingPositions(false);
-            }
-        };
-
-        fetchCareers();
-    }, []);
 
     useLayoutEffect(() => {
         const ctx = gsap.context(() => {
@@ -449,6 +421,7 @@ export default function CareerClient() {
             ================================================= */}
 
             <Breadcrumb
+                headingTag="h2"
                 title="Career"
                 image={breadcrumb.src}
             />

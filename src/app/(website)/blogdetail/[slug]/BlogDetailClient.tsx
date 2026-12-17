@@ -2,13 +2,9 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import DOMPurify from 'dompurify';
+import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useParams } from 'next/navigation';
-import axios from 'axios';
-import { apiUrl } from '@/app/(website)/config';
 import {
     FiArrowUpRight,
     FiCalendar,
@@ -28,7 +24,7 @@ interface RelatedBlog {
     publishedAt: string;
 }
 
-interface BlogDetailData {
+export interface BlogDetailData {
     id: number;
     title: string;
     slug: string;
@@ -45,6 +41,7 @@ const formatBlogDate = (date: string) => {
         year: 'numeric',
         month: 'long',
         day: '2-digit',
+        timeZone: 'UTC',
     });
 };
 
@@ -54,16 +51,8 @@ const formatBlogDate = (date: string) => {
    BLOG DETAIL
 ========================================================= */
 
-export default function BlogDetailClient() {
+export default function BlogDetailClient({ currentBlog }: { currentBlog: BlogDetailData }) {
     const sectionRef = useRef<HTMLDivElement | null>(null);
-
-    const params = useParams<{ slug: string }>();
-
-    const slug = params.slug;
-
-    const [currentBlog, setCurrentBlog] = useState<BlogDetailData | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
 
     const relatedBlogs = currentBlog?.recent ?? [];
 
@@ -184,61 +173,6 @@ export default function BlogDetailClient() {
         return () => ctx.revert();
     }, [currentBlog]);
 
-    useEffect(() => {
-        if (!slug) return;
-
-        const controller = new AbortController();
-
-        const fetchBlogDetail = async () => {
-            setLoading(true);
-            setError('');
-            setCurrentBlog(null);
-
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/blogDetail`,
-                    {
-                        slug: slug,
-                    },
-                    {
-                        signal: controller.signal,
-                    }
-                );
-
-                if (response.data.success && response.data.data) {
-                    setCurrentBlog(response.data.data);
-                } else {
-                    setError('Blog not found.');
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('Blog Detail API Error:', error);
-                    setError('Unable to load blog details.');
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setLoading(false);
-                }
-            }
-        };
-
-        fetchBlogDetail();
-
-        return () => controller.abort();
-    }, [slug]);
-
-    if (loading) {
-        return <div className="min-h-screen bg-modura-white" />;
-    }
-
-    if (error || !currentBlog) {
-        return (
-            <div className="min-h-screen py-20 text-center">
-                {error || 'Blog not found.'}
-            </div>
-        );
-    }
-
     return (
         <>
             {/* =================================================
@@ -246,6 +180,7 @@ export default function BlogDetailClient() {
             ================================================= */}
 
             <Breadcrumb
+                headingTag="h2"
                 title="Blog"
                 image={breadcrumb.src}
                 breadcrumbs={[
@@ -534,9 +469,7 @@ export default function BlogDetailClient() {
                                     [&_strong]:font-bold
                                 "
                                 dangerouslySetInnerHTML={{
-                                    __html: DOMPurify.sanitize(currentBlog.description || '', {
-                                        FORBID_ATTR: ['style'],
-                                    }),
+                                    __html: currentBlog.description || '',
                                 }}
                             />
                         </article>
