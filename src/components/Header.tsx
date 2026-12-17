@@ -2,9 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import axios from 'axios';
-import { apiUrl } from '@/app/(website)/config';
+import { useState } from 'react';
 
 import { FiArrowRight, FiArrowUpRight, FiBox, FiChevronDown, FiChevronRight, FiFileText, FiGrid, FiHome, FiLayers, FiMenu, FiSettings, FiX } from 'react-icons/fi';
 
@@ -16,14 +14,14 @@ import logo from '@/app/(website)/assets/images/modura-logo-new.jpeg';
    TYPES
 ========================================================= */
 
-type ServiceCategory = {
+export type ServiceCategory = {
     id: number;
     name: string;
     slug: string;
     imageUrl: string | null;
 };
 
-type ServiceItem = {
+export type ServiceItem = {
     id: number;
     title: string;
     slug: string;
@@ -69,7 +67,7 @@ const companyLinks = [
 
 
 
-interface SoftwareItem {
+export interface SoftwareItem {
     id: number;
     name: string;
     slug: string;
@@ -93,7 +91,7 @@ const softwareSubtitles: Record<string, string> = {
     'autodesk-inventor': 'Mechanical Engineering',
 };
 
-interface PortfolioCategory {
+export interface PortfolioCategory {
     id: number;
     name: string;
     slug: string;
@@ -106,17 +104,13 @@ interface PortfolioCategory {
    HEADER
 ========================================================= */
 
-export default function Header() {
+export default function Header({ serviceCategories, servicesByCategory, portfolioLinks, softwareLinks }: { serviceCategories: ServiceCategory[]; servicesByCategory: Record<string, ServiceItem[]>; portfolioLinks: PortfolioCategory[]; softwareLinks: SoftwareItem[] }) {
     const [activeService, setActiveService] = useState(0);
 
-    const [serviceCategories, setServiceCategories] = useState<ServiceCategory[]>([]);
-    const [categoryLoading, setCategoryLoading] = useState(true);
-
-    const [categoryServices, setCategoryServices] = useState<ServiceItem[]>([]);
-    const [servicesLoading, setServicesLoading] = useState(false);
-
-    const [portfolioLinks, setPortfolioLinks] = useState<PortfolioCategory[]>([]);
-    const [portfolioLoading, setPortfolioLoading] = useState(true);
+    const categoryLoading = false;
+    const servicesLoading = false;
+    const portfolioLoading = false;
+    const softwareLoading = false;
 
     const [mobileMenu, setMobileMenu] = useState(false);
 
@@ -125,6 +119,7 @@ export default function Header() {
     const [mobileServiceCategory, setMobileServiceCategory] = useState<number | null>(null);
 
     const selectedService = serviceCategories[activeService] ?? null;
+    const categoryServices = selectedService ? servicesByCategory[selectedService.slug] ?? [] : [];
 
     const toggleMobileSection = (section: string) => {
         setMobileSection((current) => (current === section ? null : section));
@@ -135,184 +130,6 @@ export default function Header() {
         setMobileSection(null);
         setMobileServiceCategory(null);
     };
-
-    const [softwareLinks, setSoftwareLinks] = useState<SoftwareItem[]>([]);
-    const [softwareLoading, setSoftwareLoading] = useState(true);
-
-    // softare expertise api
-    useEffect(() => {
-        const controller = new AbortController();
-
-        const fetchSoftware = async () => {
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/softwareExpertise`,
-                    { slug: '' },
-                    { signal: controller.signal }
-                );
-
-                if (
-                    response.data?.success === true &&
-                    Array.isArray(response.data.data)
-                ) {
-                    setSoftwareLinks(response.data.data);
-                } else {
-                    setSoftwareLinks([]);
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('Software Expertise API Error:', error);
-                    setSoftwareLinks([]);
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setSoftwareLoading(false);
-                }
-            }
-        };
-
-        fetchSoftware();
-
-        return () => controller.abort();
-    }, []);
-
-    // category api
-    useEffect(() => {
-        const controller = new AbortController();
-
-        const fetchCategories = async () => {
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/categories`,
-                    {},
-                    { signal: controller.signal }
-                );
-
-                if (
-                    response.data?.success === true &&
-                    Array.isArray(response.data.data)
-                ) {
-                    setServiceCategories(response.data.data);
-                    setActiveService(0);
-                } else {
-                    setServiceCategories([]);
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('Categories API Error:', error);
-                    setServiceCategories([]);
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setCategoryLoading(false);
-                }
-            }
-        };
-
-        fetchCategories();
-
-        return () => controller.abort();
-    }, []);
-
-    // service api 
-    useEffect(() => {
-        if (!selectedService?.slug) {
-            setCategoryServices([]);
-            setServicesLoading(false);
-            return;
-        }
-
-        const controller = new AbortController();
-
-        const fetchServices = async () => {
-            setServicesLoading(true);
-            setCategoryServices([]);
-
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/services`,
-                    {
-                        category: selectedService.slug,
-                    },
-                    {
-                        signal: controller.signal,
-                    }
-                );
-
-                if (controller.signal.aborted) return;
-
-                if (
-                    response.data?.success === true &&
-                    Array.isArray(response.data.data)
-                ) {
-                    setCategoryServices(response.data.data);
-                } else {
-                    setCategoryServices([]);
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('Services API Error:', error);
-
-                    if (!controller.signal.aborted) {
-                        setCategoryServices([]);
-                    }
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setServicesLoading(false);
-                }
-            }
-        };
-
-        fetchServices();
-
-        return () => controller.abort();
-    }, [selectedService?.slug]);
-
-    // portfolio api
-
-    useEffect(() => {
-        const controller = new AbortController();
-
-        const fetchPortfolioCategories = async () => {
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/portfoliocategories`,
-                    {
-                        type: '',
-                    },
-                    {
-                        signal: controller.signal,
-                    }
-                );
-
-                if (controller.signal.aborted) return;
-
-                if (
-                    response.data?.success === true &&
-                    Array.isArray(response.data?.data)
-                ) {
-                    setPortfolioLinks(response.data.data);
-                } else {
-                    setPortfolioLinks([]);
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('Portfolio Categories API Error:', error);
-                    setPortfolioLinks([]);
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setPortfolioLoading(false);
-                }
-            }
-        };
-
-        fetchPortfolioCategories();
-
-        return () => controller.abort();
-    }, []);
-
 
     return (
         <header className="border-modura-gray-200 bg-modura-white relative z-50 border-b">
@@ -333,6 +150,7 @@ export default function Header() {
                                 alt="Modura Design Group"
                                 fill
                                 priority
+                                unoptimized
                                 sizes="175px"
                                 className="object-contain"
                             />

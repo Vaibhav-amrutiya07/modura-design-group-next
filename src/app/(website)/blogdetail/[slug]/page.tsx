@@ -1,7 +1,9 @@
+import { notFound } from "next/navigation";
+import { cleanContentHtml } from "@/lib/content-html";
 
 import type { Metadata } from "next";
 
-import BlogDetailClient from "./BlogDetailClient";
+import BlogDetailClient, { type BlogDetailData } from "./BlogDetailClient";
 
 import {
   getBlogDetailSeo,
@@ -254,11 +256,18 @@ export default async function BlogDetailPage({
   params,
 }: PageProps) {
   const { slug } = await params;
+  const raw = await getBlogDetailSeo(slug);
+  if (!raw) notFound();
+  const currentBlog: BlogDetailData = {
+    ...raw, description: cleanContentHtml(raw.description),
+    imageUrl: raw.imageUrl ?? '', publishedAt: raw.publishedAt ?? '',
+    recent: Array.isArray(raw.recent) ? raw.recent : [],
+  };
 
   return (
     <>
     <BlogDetailJsonLd slug={slug} />
-      <BlogDetailClient key={slug} />
+      <BlogDetailClient key={slug} currentBlog={currentBlog} />
     </>
   );
 }

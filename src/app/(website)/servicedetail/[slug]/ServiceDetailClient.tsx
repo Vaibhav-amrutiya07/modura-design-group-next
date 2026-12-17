@@ -1,12 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import axios from 'axios';
-import DOMPurify from 'dompurify';
-import { apiUrl } from '@/app/(website)/config';
 import gsap from 'gsap';
 import {
     FiArrowUpRight,
@@ -36,7 +32,7 @@ interface ServiceBlog {
 
 
 
-interface ServiceDetail {
+export interface ServiceDetail {
     id: number;
     title: string;
     slug: string;
@@ -52,96 +48,9 @@ interface ServiceDetail {
     blogs: ServiceBlog[];
 }
 
-export default function ServiceDetailClient() {
+export default function ServiceDetailClient({ service }: { service: ServiceDetail }) {
     const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-    const { slug } = useParams<{ slug: string }>();
-
-    const [service, setService] = useState<ServiceDetail | null>(null);
-    const [serviceLoading, setServiceLoading] = useState(true);
-    const [serviceError, setServiceError] = useState('');
-
     const sectionRef = useRef(null);
-
-    // service detail api
-
-    useEffect(() => {
-        const controller = new AbortController();
-
-        const fetchServiceDetail = async () => {
-            setServiceLoading(true);
-            setServiceError('');
-            setService(null);
-            setOpenFaq(0);
-
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/serviceDetail`,
-                    { slug },
-                    { signal: controller.signal }
-                );
-
-                if (controller.signal.aborted) return;
-
-                if (
-                    response.data?.success === true &&
-                    response.data?.data &&
-                    !Array.isArray(response.data.data) &&
-                    response.data.data.slug === slug
-                ) {
-                    const data = response.data.data;
-
-                    setService({
-                        id: data.id,
-                        title: data.title,
-                        slug: data.slug,
-                        shortDescription: data.shortDescription ?? null,
-                        description: data.description ?? null,
-                        imageUrl: data.imageUrl ?? null,
-                        category: data.category ?? null,
-                        faqs: Array.isArray(data.faqs)
-                            ? data.faqs
-                            : [],
-                        blogs: Array.isArray(data.blogs)
-                            ? data.blogs
-                                .filter((blog: ServiceBlog) => blog.slug)
-                                .sort(
-                                    (a: ServiceBlog, b: ServiceBlog) =>
-                                        new Date(b.publishedAt).getTime() -
-                                        new Date(a.publishedAt).getTime()
-                                )
-                                .slice(0, 3)
-                            : [],
-                    });
-                } else {
-                    setServiceError(
-                        'Service details are currently not available.'
-                    );
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('Service Detail API Error:', error);
-
-                    setServiceError(
-                        'Unable to load service details. Please try again.'
-                    );
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setServiceLoading(false);
-                }
-            }
-        };
-
-        if (slug) {
-            fetchServiceDetail();
-        } else {
-            setServiceLoading(false);
-            setServiceError('Service not found.');
-        }
-
-        return () => controller.abort();
-    }, [slug]);
 
     const formatServiceBlogDate = (date: string) => {
         if (!date) return '';
@@ -164,10 +73,7 @@ export default function ServiceDetailClient() {
     ) => {
         if (!html) return '';
 
-        const plainText = DOMPurify.sanitize(html, {
-            ALLOWED_TAGS: [],
-            ALLOWED_ATTR: [],
-        })
+        const plainText = html.replace(/<[^>]*>/g, ' ')
             .replace(/\u00a0/g, ' ')
             .replace(/\s+/g, ' ')
             .trim();
@@ -212,22 +118,6 @@ export default function ServiceDetailClient() {
         return () => ctx.revert();
     }, [service]);
 
-    if (serviceLoading) {
-        return (
-            <div className="flex min-h-[450px] items-center justify-center bg-modura-white text-[15px] text-modura-gray-600">
-                Loading service details...
-            </div>
-        );
-    }
-
-    if (!service) {
-        return (
-            <div className="flex min-h-[450px] items-center justify-center bg-modura-white px-5 text-center text-[16px] text-modura-primary">
-                {serviceError || 'Service not found.'}
-            </div>
-        );
-    }
-
     return (
         <>
             {/* =================================================
@@ -235,6 +125,7 @@ export default function ServiceDetailClient() {
             ================================================= */}
 
             <Breadcrumb
+                headingTag="h2"
                 title={service.title}
                 image={breadcrumb.src}
                 breadcrumbs={[
@@ -695,17 +586,7 @@ export default function ServiceDetailClient() {
                             [&_li]:after:bg-modura-gray-300!
                         "
                         dangerouslySetInnerHTML={{
-                            __html: DOMPurify.sanitize(
-                                service.description || '',
-                                {
-                                    FORBID_ATTR: [
-                                        'style',
-                                        'class',
-                                        'id',
-                                        'dir',
-                                    ],
-                                }
-                            ),
+                            __html: service.description || '',
                         }}
                     />
 

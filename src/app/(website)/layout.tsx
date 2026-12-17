@@ -1,3 +1,6 @@
+import { getPublicList } from "@/lib/public-data";
+import type { ServiceCategory, ServiceItem, SoftwareItem, PortfolioCategory } from "@/components/Header";
+import type { FooterService } from "@/components/Footer";
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import Script from 'next/script';
@@ -29,18 +32,32 @@ export const metadata: Metadata = {
 };
 
 
-export default function RootLayout({
+export default async function RootLayout({
     children,
-}: LayoutProps<'/'>) {
+}: { children: React.ReactNode }) {
+    const safeList = async <T,>(endpoint: string, body: Record<string, unknown> = {}) =>
+        getPublicList<T>(endpoint, body).catch(error => { console.error(error); return []; });
+    const [serviceCategories, softwareLinks, portfolioLinks, allServices] = await Promise.all([
+        safeList<ServiceCategory>("categories"),
+        safeList<SoftwareItem>("softwareExpertise", { slug: "" }),
+        safeList<PortfolioCategory>("portfoliocategories", { type: "" }),
+        safeList<FooterService>("services", { category: "" }),
+    ]);
+    const servicesByCategory = Object.fromEntries(await Promise.all(
+        serviceCategories.map(async category => [
+            category.slug, await safeList<ServiceItem>("services", { category: category.slug }),
+        ] as const)
+    ));
+    const footerServices = [...allServices].sort((a,b) => b.id-a.id).slice(0,6);
+
 
     return (
 
-        <html
-            lang="en"
-            className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+        <div
+            className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased flex flex-col`}
         >
 
-            <body className="flex min-h-full flex-col">
+
 
                 <Script
                     async
@@ -60,21 +77,19 @@ export default function RootLayout({
 
                     <Topbar />
 
-                    <Header />
+                    <Header serviceCategories={serviceCategories} servicesByCategory={servicesByCategory} portfolioLinks={portfolioLinks} softwareLinks={softwareLinks} />
 
                     {children}
 
                     <InquiryDrawer />
 
-                    <Footer />
+                    <Footer services={footerServices} />
 
                     {/* <WhatsAppFloat /> */}
 
                 </ModuraPageLoader>
 
-            </body>
-
-        </html>
+            </div>
 
     );
 }

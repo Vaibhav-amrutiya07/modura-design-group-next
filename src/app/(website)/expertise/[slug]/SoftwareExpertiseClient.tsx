@@ -1,11 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useParams } from 'next/navigation';
-import axios from 'axios';
-import DOMPurify from 'dompurify';
-import { apiUrl } from '@/app/(website)/config';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -42,7 +38,7 @@ interface RelatedBlog {
     publishedAt: string;
 }
 
-interface SoftwareDetail {
+export interface SoftwareDetail {
     id: number;
     name: string;
     slug: string;
@@ -74,10 +70,7 @@ const getBlogExcerpt = (
 ) => {
     if (!html) return '';
 
-    const text = DOMPurify.sanitize(html, {
-        ALLOWED_TAGS: [],
-        ALLOWED_ATTR: [],
-    })
+    const text = html.replace(/<[^>]*>/g, ' ')
         .replace(/\u00a0/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
@@ -87,106 +80,9 @@ const getBlogExcerpt = (
         : text;
 };
 
-export default function SoftwareExpertiseClient() {
+export default function SoftwareExpertiseClient({ software }: { software: SoftwareDetail }) {
     const pageRef = useRef<HTMLDivElement | null>(null);
-
     const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-    const { slug } = useParams<{ slug: string }>();
-
-    const [software, setSoftware] = useState<SoftwareDetail | null>(null);
-    const [softwareLoading, setSoftwareLoading] = useState(true);
-    const [softwareError, setSoftwareError] = useState('');
-
-    useEffect(() => {
-        if (!slug) {
-            setSoftware(null);
-            setSoftwareError('Software expertise not found.');
-            setSoftwareLoading(false);
-            return;
-        }
-
-        const controller = new AbortController();
-
-        const fetchSoftwareDetail = async () => {
-            setSoftwareLoading(true);
-            setSoftwareError('');
-            setSoftware(null);
-            setOpenFaq(0);
-
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/softwareExpertise`,
-                    { slug },
-                    { signal: controller.signal }
-                );
-
-                if (response.data?.success === true) {
-                    const data = response.data.data;
-
-                    // Supports an array or a single object response
-                    const selectedSoftware: SoftwareDetail | null =
-                        Array.isArray(data)
-                            ? data.find(
-                                (item: SoftwareDetail) =>
-                                    item.slug === slug
-                            ) || null
-                            : data?.slug === slug
-                                ? data
-                                : null;
-
-                    if (selectedSoftware) {
-                        setSoftware({
-                            ...selectedSoftware,
-
-                            faqs: Array.isArray(selectedSoftware.faqs)
-                                ? selectedSoftware.faqs
-                                : [],
-
-                            relatedBlogs: Array.isArray(selectedSoftware.relatedBlogs)
-                                ? selectedSoftware.relatedBlogs
-                                    .filter((blog: RelatedBlog) => blog.slug)
-                                    .sort(
-                                        (a: RelatedBlog, b: RelatedBlog) =>
-                                            new Date(b.publishedAt).getTime() -
-                                            new Date(a.publishedAt).getTime()
-                                    )
-                                    .slice(0, 3)
-                                : [],
-                        });
-                    } else {
-                        setSoftwareError(
-                            'Software expertise not found.'
-                        );
-                    }
-                } else {
-                    setSoftwareError(
-                        response.data?.message ||
-                        'Software expertise not found.'
-                    );
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error(
-                        'Software Detail API Error:',
-                        error
-                    );
-
-                    setSoftwareError(
-                        'Unable to load software expertise. Please try again.'
-                    );
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setSoftwareLoading(false);
-                }
-            }
-        };
-
-        fetchSoftwareDetail();
-
-        return () => controller.abort();
-    }, [slug]);
 
     /*
     ============================================================
@@ -295,22 +191,6 @@ export default function SoftwareExpertiseClient() {
         return () => ctx.revert();
     }, [software]);
 
-    if (softwareLoading) {
-        return (
-            <div className="flex min-h-[400px] items-center justify-center bg-modura-white text-[15px] text-modura-gray-600">
-                Loading software expertise...
-            </div>
-        );
-    }
-
-    if (!software) {
-        return (
-            <div className="flex min-h-[400px] items-center justify-center bg-modura-white px-5 text-center text-[16px] text-modura-primary">
-                {softwareError || 'Software expertise is currently not available.'}
-            </div>
-        );
-    } ``
-
     return (
         <div ref={pageRef}>
 
@@ -319,6 +199,7 @@ export default function SoftwareExpertiseClient() {
             ================================================= */}
 
             <Breadcrumb
+                headingTag="h2"
                 title={software.name}
                 image={breadcrumb.src}
                 breadcrumbs={[
@@ -798,12 +679,7 @@ export default function SoftwareExpertiseClient() {
                             [&_li]:after:bg-modura-secondary
                         "
                         dangerouslySetInnerHTML={{
-                            __html: DOMPurify.sanitize(
-                                software.longDescription || '',
-                                {
-                                    FORBID_ATTR: ['style'],
-                                }
-                            ),
+                            __html: software.longDescription || '',
                         }}
                     />
                 </div>

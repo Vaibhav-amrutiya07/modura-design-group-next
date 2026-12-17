@@ -11,7 +11,6 @@ import { FiArrowUpRight } from 'react-icons/fi';
 gsap.registerPlugin(ScrollTrigger);
 
 import Link from 'next/link';
-import DOMPurify from 'dompurify';
 
 interface HomeBlog {
     id: number;
@@ -32,10 +31,7 @@ const getBlogExcerpt = (
 ) => {
     if (!description) return '';
 
-    const plainText = DOMPurify.sanitize(description, {
-        ALLOWED_TAGS: [],
-        ALLOWED_ATTR: [],
-    })
+    const plainText = description.replace(/<[^>]*>/g, ' ')
         .replace(/\u00a0/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();

@@ -1,7 +1,9 @@
+import { notFound } from "next/navigation";
+import { cleanContentHtml } from "@/lib/content-html";
 
 import type { Metadata } from "next";
 
-import SoftwareExpertiseClient from "./SoftwareExpertiseClient";
+import SoftwareExpertiseClient, { type SoftwareDetail } from "./SoftwareExpertiseClient";
 import SoftwareExpertiseJsonLd from "@/components/SoftwareExpertiseJsonLd";
 
 import { getSoftwareExpertiseSeo } from "@/lib/seo";
@@ -288,11 +290,19 @@ export default async function SoftwareExpertisePage({
   params,
 }: PageProps) {
   const { slug } = await params;
+  const raw = await getSoftwareExpertiseSeo(slug);
+  if (!raw) notFound();
+  const software: SoftwareDetail = {
+    ...raw, longDescription: cleanContentHtml(raw.longDescription),
+    faqs: Array.isArray(raw.faqs) ? raw.faqs : [],
+    relatedBlogs: (Array.isArray(raw.relatedBlogs) ? raw.relatedBlogs : []).filter(blog => blog.slug)
+      .sort((a,b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()).slice(0,3),
+  };
 
   return (
     <>
       <SoftwareExpertiseJsonLd slug={slug} />
-      <SoftwareExpertiseClient key={slug} />
+      <SoftwareExpertiseClient key={slug} software={software} />
     </>
   );
 }

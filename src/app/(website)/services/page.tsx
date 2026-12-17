@@ -1,3 +1,5 @@
+import { getPublicList } from "@/lib/public-data";
+import type { ServiceItem } from "./ServicesClient";
 
 import type { Metadata } from "next";
 
@@ -16,12 +18,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Services Listing Page
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const services = await getPublicList<ServiceItem>("services");
   return (
     <>
       <SeoJsonLd pageKey="services" />
 
-      <ServicesClient />
+      <ServicesClient services={services} />
     </>
   );
 }

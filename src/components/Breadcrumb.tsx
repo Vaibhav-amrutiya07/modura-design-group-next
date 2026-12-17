@@ -17,6 +17,7 @@ interface BreadcrumbProps {
     title: string;
     image: string;
     eyebrow?: string;
+    headingTag?: "h1" | "h2";
     breadcrumbs?: BreadcrumbItem[];
 }
 
@@ -25,6 +26,7 @@ export default function Breadcrumb({
     image,
     eyebrow = 'BUILDING A BETTER TOMORROW',
     breadcrumbs,
+    headingTag: Heading = "h1",
 }: BreadcrumbProps) {
     const sectionRef = useRef<HTMLElement>(null);
     const imageRef = useRef<HTMLDivElement>(null);
@@ -530,7 +532,7 @@ export default function Breadcrumb({
                         TITLE
                     ==================================================== */}
 
-                    <h1
+                    <Heading
                         className="
                             text-[30px]
                             font-bold
@@ -547,7 +549,7 @@ export default function Breadcrumb({
                         "
                     >
                         {title}
-                    </h1>
+                    </Heading>
 
                     {/* ====================================================
                         DYNAMIC BREADCRUMB

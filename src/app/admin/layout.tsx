@@ -21,8 +21,7 @@ export default function AdminLayout({
   children: ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>
+    <>
         <AuthProvider>
           <AdminShell>
             {children}
@@ -38,7 +37,6 @@ export default function AdminLayout({
             },
           }}
         />
-      </body>
-    </html>
+    </>
   );
 }

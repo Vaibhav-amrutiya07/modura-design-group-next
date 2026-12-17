@@ -2,9 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import axios from 'axios';
-import { apiUrl } from '@/app/(website)/config';
+import { useLayoutEffect, useRef } from 'react';
 import { FiPhone, FiMail, FiMapPin, FiArrowUpRight, FiArrowUp } from 'react-icons/fi';
 
 import { FaLinkedinIn, FaInstagram, FaFacebookF } from 'react-icons/fa6';
@@ -16,7 +14,7 @@ import logo from '@/app/(website)/assets/images/modura-logo.jpeg';
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface FooterService {
+export interface FooterService {
     id: number;
     title: string;
     slug: string;
@@ -47,63 +45,8 @@ const quickLinks = [
 
 
 
-const Footer = () => {
+const Footer = ({ services }: { services: FooterService[] }) => {
     const footerRef = useRef<HTMLDivElement | null>(null);
-
-    // service api
-
-    const [services, setServices] = useState<FooterService[]>([]);
-
-    useEffect(() => {
-        const controller = new AbortController();
-
-        const fetchFooterServices = async () => {
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/services`,
-                    {
-                        category: '',
-                    },
-                    {
-                        signal: controller.signal,
-                    }
-                );
-
-                if (controller.signal.aborted) return;
-
-                if (
-                    response.data?.success === true &&
-                    Array.isArray(response.data?.data)
-                ) {
-                    const latestServices: FooterService[] = [
-                        ...response.data.data,
-                    ]
-                        .sort(
-                            (a: FooterService, b: FooterService) =>
-                                b.id - a.id
-                        )
-                        .slice(0, 6);
-
-                    setServices(latestServices);
-                } else {
-                    setServices([]);
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('Footer Services API Error:', error);
-
-                    if (!controller.signal.aborted) {
-                        setServices([]);
-                    }
-                }
-            }
-        };
-
-        fetchFooterServices();
-
-        return () => controller.abort();
-    }, []);
-
 
     useLayoutEffect(() => {
         if (!footerRef.current) return;

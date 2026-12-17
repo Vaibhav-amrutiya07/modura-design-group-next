@@ -1,3 +1,6 @@
+import { getPublicData } from "@/lib/public-data";
+import { notFound } from "next/navigation";
+import type { PortfolioItem } from "./PortfolioClient";
 
 import type { Metadata } from "next";
 
@@ -279,11 +282,22 @@ export default async function PortfolioPage({
   params,
 }: PageProps) {
   const { slug } = await params;
+  const [result3d, result2d, categories] = await Promise.all([
+    getPublicData<{ items: PortfolioItem[] }>("portfolios", { category: slug, type: "3d" }),
+    getPublicData<{ items: PortfolioItem[] }>("portfolios", { category: slug, type: "2d" }),
+    getPublicData<{ slug: string; name: string }[]>("portfoliocategories", { type: "" }),
+  ]);
+  const items3d = Array.isArray(result3d?.items) ? result3d.items : [];
+  const items2d = Array.isArray(result2d?.items) ? result2d.items : [];
+  const category = [...items3d,...items2d].find(item => item.category?.slug === slug)?.category
+    ?? (Array.isArray(categories) ? categories.find(item => item.slug === slug) : undefined);
+  if (!category) notFound();
+
 
   return (
     <>
       <PortfolioJsonLd slug={slug} />
-      <PortfolioClient key={slug} />
+      <PortfolioClient key={slug} items3d={items3d} items2d={items2d} categoryName={category.name} />
     </>
   );
 }

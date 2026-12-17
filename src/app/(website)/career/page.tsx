@@ -1,3 +1,5 @@
+import { getPublicList } from "@/lib/public-data";
+import type { CareerPosition } from "./CareerClient";
 
 import type { Metadata } from "next";
 
@@ -16,12 +18,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Career Page
-export default function CareerPage() {
+export default async function CareerPage() {
+  const positions = await getPublicList<CareerPosition>("careers");
   return (
     <>
       <SeoJsonLd pageKey="career" />
 
-      <CareerClient />
+      <CareerClient positions={positions} />
     </>
   );
 }

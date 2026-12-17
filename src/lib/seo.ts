@@ -1,3 +1,7 @@
+import { getPublicData } from '@/lib/public-data';
+import type { ServiceDetail } from '@/app/(website)/servicedetail/[slug]/ServiceDetailClient';
+import type { SoftwareDetail } from '@/app/(website)/expertise/[slug]/SoftwareExpertiseClient';
+import type { BlogDetailData } from '@/app/(website)/blogdetail/[slug]/BlogDetailClient';
 import type { Metadata } from "next";
 import { apiUrl } from '@/app/(website)/config';
 
@@ -263,38 +267,10 @@ export interface BlogDetailSeo {
   publishedAt: string | null;
 }
 
-export async function getBlogDetailSeo(
-  slug: string
-): Promise<BlogDetailSeo | null> {
+export async function getBlogDetailSeo(slug: string): Promise<(BlogDetailSeo & BlogDetailData) | null> {
   if (!slug) return null;
-
-  try {
-    const response = await fetch(`${API_BASE}/blogDetail`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ slug }),
-
-      next: {
-        revalidate: 60,
-        tags: [`blog-seo-${slug}`],
-      },
-    });
-
-    if (!response.ok) return null;
-
-    const result = await response.json();
-
-    if (!result.success || !result.data) {
-      return null;
-    }
-
-    return result.data as BlogDetailSeo;
-  } catch (error) {
-    console.error("Blog Detail SEO API Error:", error);
-    return null;
-  }
+  const data = await getPublicData<BlogDetailSeo & BlogDetailData>("blogDetail", { slug });
+  return data?.slug === slug ? data : null;
 }
 
 
@@ -313,47 +289,10 @@ export interface ServiceDetailSeo {
   imageUrl: string | null;
 }
 
-export async function getServiceDetailSeo(
-  slug: string
-): Promise<ServiceDetailSeo | null> {
+export async function getServiceDetailSeo(slug: string): Promise<(ServiceDetailSeo & ServiceDetail) | null> {
   if (!slug) return null;
-
-  try {
-    const response = await fetch(
-      `${API_BASE}/serviceDetail`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ slug }),
-        next: {
-          revalidate: 60,
-          tags: [`service-seo-${slug}`],
-        },
-      }
-    );
-
-    if (!response.ok) return null;
-
-    const result = await response.json();
-
-    if (
-      result.success !== true ||
-      !result.data ||
-      result.data.slug !== slug
-    ) {
-      return null;
-    }
-
-    return result.data as ServiceDetailSeo;
-  } catch (error) {
-    console.error(
-      `Service Detail SEO Error (${slug}):`,
-      error
-    );
-    return null;
-  }
+  const data = await getPublicData<ServiceDetailSeo & ServiceDetail>("serviceDetail", { slug });
+  return data?.slug === slug ? data : null;
 }
 
 
@@ -372,61 +311,10 @@ export interface SoftwareExpertiseSeo {
   imageUrl: string | null;
 }
 
-export async function getSoftwareExpertiseSeo(
-  slug: string
-): Promise<SoftwareExpertiseSeo | null> {
+export async function getSoftwareExpertiseSeo(slug: string): Promise<(SoftwareExpertiseSeo & SoftwareDetail) | null> {
   if (!slug) return null;
-
-  try {
-    const response = await fetch(
-      `${API_BASE}/softwareExpertise`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ slug }),
-
-        next: {
-          revalidate: 60,
-          tags: [`software-seo-${slug}`],
-        },
-      }
-    );
-
-    if (!response.ok) return null;
-
-    const result = await response.json();
-
-    if (
-      result.success !== true ||
-      !result.data
-    ) {
-      return null;
-    }
-
-    // API may return an array or a single object
-    const data = result.data;
-
-    const software: SoftwareExpertiseSeo | null =
-      Array.isArray(data)
-        ? data.find(
-            (item: SoftwareExpertiseSeo) =>
-              item.slug === slug
-          ) ?? null
-        : data.slug === slug
-          ? data
-          : null;
-
-    return software;
-  } catch (error) {
-    console.error(
-      `Software Expertise SEO Error (${slug}):`,
-      error
-    );
-
-    return null;
-  }
+  const data = await getPublicData<(SoftwareExpertiseSeo & SoftwareDetail) | (SoftwareExpertiseSeo & SoftwareDetail)[]>("softwareExpertise", { slug });
+  return Array.isArray(data) ? data.find(item => item.slug === slug) ?? null : data?.slug === slug ? data : null;
 }
 
 
@@ -470,32 +358,8 @@ export async function getPortfolioCategorySeo(
 
   for (const type of types) {
     try {
-      const response = await fetch(
-        `${API_BASE}/portfolios`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            category: slug,
-            type,
-          }),
-          next: {
-            revalidate: 60,
-            tags: [`portfolio-seo-${slug}`],
-          },
-        }
-      );
-
-      if (!response.ok) continue;
-
-      const result =
-        (await response.json()) as PortfolioSeoResponse;
-
-      if (!result.success) continue;
-
-      const items = result.data?.items;
+      const data = await getPublicData<NonNullable<PortfolioSeoResponse["data"]>>("portfolios", { category: slug, type });
+      const items = data?.items;
 
       if (!Array.isArray(items)) continue;
 

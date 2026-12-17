@@ -16,20 +16,17 @@ import qualityImage from '@/app/(website)/assets/images/qualityImage.jpg'
 
 
 
-import axios from 'axios';
-import { apiUrl } from '@/app/(website)/config';
-import DOMPurify from 'dompurify';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FaCheckCircle, FaHandshake, FaLaptopCode, FaLayerGroup, FaLightbulb, FaUsers, FaCogs, FaGem, FaChartLine } from 'react-icons/fa';
 
-interface FAQ {
+export interface FAQ {
     id: number;
     question: string;
     answer: string;
 }
 
-interface Certification {
+export interface Certification {
     id: number;
     title: string;
     issuedBy: string;
@@ -39,7 +36,7 @@ interface Certification {
     fileUrl: string;
 }
 
-interface CompanyBlog {
+export interface CompanyBlog {
     id: number;
     title: string;
     slug: string;
@@ -48,7 +45,7 @@ interface CompanyBlog {
     publishedAt: string;
 }
 
-interface TeamMember {
+export interface TeamMember {
     id: number;
     name: string;
     designation: string;
@@ -59,99 +56,23 @@ interface TeamMember {
     socialUrl: string | null;
 }
 
-export default function CompanyClient() {
+export default function CompanyClient({ faqs, certifications, companyBlogs, teamMembers }: { faqs: FAQ[]; certifications: Certification[]; companyBlogs: CompanyBlog[]; teamMembers: TeamMember[] }) {
     const [activeFaq, setActiveFaq] = useState(0);
-    const [faqs, setFaqs] = useState<FAQ[]>([]);
-    const [faqLoading, setFaqLoading] = useState(true);
-    const [certifications, setCertifications] = useState<Certification[]>([]);
-    const [certificationLoading, setCertificationLoading] = useState(true);
-    const [companyBlogs, setCompanyBlogs] = useState<CompanyBlog[]>([]);
-    const [blogLoading, setBlogLoading] = useState(true);
-    const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
-    const [teamLoading, setTeamLoading] = useState(true);
+    const faqLoading = false;
+    const certificationLoading = false;
+    const blogLoading = false;
+    const teamLoading = false;
 
     const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
     const blogSectionRef = useRef<HTMLElement | null>(null);
 
     // faq api call
-    useEffect(() => {
-        const controller = new AbortController();
 
-        const fetchFaqs = async () => {
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/faqs`,
-                    {},
-                    {
-                        signal: controller.signal,
-                    }
-                );
-
-                if (
-                    response.data?.success === true &&
-                    Array.isArray(response.data.data)
-                ) {
-                    setFaqs(response.data.data);
-                } else {
-                    setFaqs([]);
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('FAQs API Error:', error);
-                    setFaqs([]);
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setFaqLoading(false);
-                }
-            }
-        };
-
-        fetchFaqs();
-
-        return () => controller.abort();
-    }, []);
 
 
 
     // certificate api call
-    useEffect(() => {
-        const controller = new AbortController();
 
-        const fetchCertifications = async () => {
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/certifications`,
-                    {},
-                    {
-                        signal: controller.signal,
-                    }
-                );
-
-                if (
-                    response.data?.success === true &&
-                    Array.isArray(response.data.data)
-                ) {
-                    setCertifications(response.data.data);
-                } else {
-                    setCertifications([]);
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('Certifications API Error:', error);
-                    setCertifications([]);
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setCertificationLoading(false);
-                }
-            }
-        };
-
-        fetchCertifications();
-
-        return () => controller.abort();
-    }, []);
 
     const formatCompanyBlogDate = (date: string) => {
         if (!date) return '';
@@ -189,58 +110,7 @@ export default function CompanyClient() {
     };
 
     // blog api call
-    useEffect(() => {
-        const controller = new AbortController();
 
-        const fetchCompanyBlogs = async () => {
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/blogs`,
-                    {
-                        page: 1,
-                        limit: 3,
-                    },
-                    {
-                        signal: controller.signal,
-                    }
-                );
-
-                if (
-                    response.data?.success === true &&
-                    Array.isArray(response.data?.data?.items)
-                ) {
-                    const latestBlogs: CompanyBlog[] = response.data.data.items
-                        .filter(
-                            (blog: CompanyBlog) =>
-                                blog.slug && blog.publishedAt
-                        )
-                        .sort(
-                            (a: CompanyBlog, b: CompanyBlog) =>
-                                new Date(b.publishedAt).getTime() -
-                                new Date(a.publishedAt).getTime()
-                        )
-                        .slice(0, 3);
-
-                    setCompanyBlogs(latestBlogs);
-                } else {
-                    setCompanyBlogs([]);
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('Company Blogs API Error:', error);
-                    setCompanyBlogs([]);
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setBlogLoading(false);
-                }
-            }
-        };
-
-        fetchCompanyBlogs();
-
-        return () => controller.abort();
-    }, []);
 
     useLayoutEffect(() => {
         const ctx = gsap.context(() => {
@@ -301,48 +171,7 @@ export default function CompanyClient() {
     }, [selectedMember]);
 
     // team api
-    useEffect(() => {
-        const controller = new AbortController();
 
-        const fetchTeamMembers = async () => {
-            try {
-                const response = await axios.post(
-                    `${apiUrl}/team`,
-                    {},
-                    {
-                        signal: controller.signal,
-                    }
-                );
-
-                if (controller.signal.aborted) return;
-
-                if (
-                    response.data?.success === true &&
-                    Array.isArray(response.data?.data)
-                ) {
-                    setTeamMembers(response.data.data);
-                } else {
-                    setTeamMembers([]);
-                }
-            } catch (error) {
-                if (!axios.isCancel(error)) {
-                    console.error('Team API Error:', error);
-
-                    if (!controller.signal.aborted) {
-                        setTeamMembers([]);
-                    }
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setTeamLoading(false);
-                }
-            }
-        };
-
-        fetchTeamMembers();
-
-        return () => controller.abort();
-    }, []);
 
 
     return (
@@ -4968,7 +4797,7 @@ export default function CompanyClient() {
                                                                     md:text-[14px]
                                                                 "
                                                                     dangerouslySetInnerHTML={{
-                                                                        __html: DOMPurify.sanitize(faq.answer || ''),
+                                                                        __html: faq.answer || '',
                                                                     }}
                                                                 />
 
