@@ -4,6 +4,7 @@ import type { SoftwareDetail } from '@/app/(website)/expertise/[slug]/SoftwareEx
 import type { BlogDetailData } from '@/app/(website)/blogdetail/[slug]/BlogDetailClient';
 import type { Metadata } from "next";
 import { apiUrl } from '@/app/(website)/config';
+import { SITE_URL } from "@/lib/site-config";
 
 export interface SeoData {
   id: number;
@@ -16,10 +17,7 @@ export interface SeoData {
   bodyScript: string | null;
 }
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  "https://modura-design-group-next.vercel.app"
-).replace(/\/+$/, "");
+
 
 const API_BASE = (
   apiUrl || "https://modura.salexo.co.in/api/v1"
@@ -161,14 +159,7 @@ export async function generateSeoMetadata(
     .map((item) => item.trim())
     .filter(Boolean);
 
-  const fallbackCanonical = new URL(
-    pathname,
-    SITE_URL
-  ).href;
-
-  const canonical =
-    validUrl(getCanonical(head)) ||
-    fallbackCanonical;
+  const canonical = new URL(pathname, SITE_URL).href;
 
   const ogTitle =
     getMetaContent(head, "property", "og:title") ||
@@ -189,10 +180,7 @@ export async function generateSeoMetadata(
     getMetaContent(head, "name", "twitter:image")
   );
 
-  const ogUrl =
-    validUrl(
-      getMetaContent(head, "property", "og:url")
-    ) || canonical;
+  const ogUrl = canonical;
 
   return {
     metadataBase: new URL(SITE_URL),

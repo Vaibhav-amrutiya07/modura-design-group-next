@@ -15,7 +15,7 @@ type PageProps = {
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
-  "https://modura-design-group-next.vercel.app"
+  "https://moduradesignengineering.com"
 ).replace(/\/+$/, "");
 
 // Remove HTML from description
