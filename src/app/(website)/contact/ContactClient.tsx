@@ -47,9 +47,9 @@ const contactDetails = [
         number: '02',
         label: 'PHONE',
         title: 'Talk To Us',
-        value: '+91 00000 00000',
+        value: '+1 (214) 564-5695',
         icon: <FiPhone size={19} />,
-        href: 'tel:+910000000000',
+        href: 'tel:+12145645695',
     },
     {
         number: '03',
@@ -1044,8 +1044,8 @@ export default function ContactClient() {
 
                                     {/* PHONE */}
 
-                                    {/* <a
-                                        href="tel:+910000000000"
+                                    <a
+                                        href="tel:+12145645695"
                                         className="
                     group
                     relative
@@ -1130,14 +1130,14 @@ export default function ContactClient() {
                             text-modura-secondary-light
                         "
                                             >
-                                                +91 00000 00000
+                                                +1 (214) 564-5695
                                             </span>
 
                                         </span>
 
 
 
-                                    </a> */}
+                                    </a>
 
 
                                     {/* OFFICE */}

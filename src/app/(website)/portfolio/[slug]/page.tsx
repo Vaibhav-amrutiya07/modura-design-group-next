@@ -296,7 +296,7 @@ export default async function PortfolioPage({
 
   return (
     <>
-      <PortfolioJsonLd slug={slug} />
+      {/* <PortfolioJsonLd slug={slug} /> */}
       <PortfolioClient key={slug} items3d={items3d} items2d={items2d} categoryName={category.name} />
     </>
   );
