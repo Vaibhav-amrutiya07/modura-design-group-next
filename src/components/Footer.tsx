@@ -222,8 +222,8 @@ const Footer = ({ services }: { services: FooterService[] }) => {
                         <div className="space-y-5">
                             {/* PHONE */}
 
-                            {/* <a
-                                href="tel:+919876543210"
+                            <a
+                                href="tel:+12145645695"
 
                                 className="contact-item group flex items-start gap-4"
                             >
@@ -235,10 +235,10 @@ const Footer = ({ services }: { services: FooterService[] }) => {
                                     </p>
 
                                     <p className="text-modura-gray-200 mt-1 text-[14px] transition-colors group-hover:text-white">
-                                        +91 98765 43210
+                                        +1 (214) 564-5695
                                     </p>
                                 </div>
-                            </a> */}
+                            </a>
 
                             {/* EMAIL */}
 

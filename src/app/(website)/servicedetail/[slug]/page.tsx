@@ -4,7 +4,7 @@ import { cleanContentHtml } from "@/lib/content-html";
 import type { Metadata } from "next";
 
 import ServiceDetailClient, { type ServiceDetail } from "./ServiceDetailClient";
-import ServiceDetailJsonLd from "@/components/ServiceDetailJsonLd";
+// import ServiceDetailJsonLd from "@/components/ServiceDetailJsonLd";
 import { getServiceDetailSeo } from "@/lib/seo";
 
 type PageProps = {
@@ -302,7 +302,7 @@ export default async function ServiceDetailPage({
 
   return (
     <>
-      <ServiceDetailJsonLd slug={slug} />
+      {/* <ServiceDetailJsonLd slug={slug} /> */}
       <ServiceDetailClient key={slug} service={service} />
     </>
   );

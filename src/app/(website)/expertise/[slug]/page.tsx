@@ -301,7 +301,7 @@ export default async function SoftwareExpertisePage({
 
   return (
     <>
-      <SoftwareExpertiseJsonLd slug={slug} />
+      {/* <SoftwareExpertiseJsonLd slug={slug} /> */}
       <SoftwareExpertiseClient key={slug} software={software} />
     </>
   );

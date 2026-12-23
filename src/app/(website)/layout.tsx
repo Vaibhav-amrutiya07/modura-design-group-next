@@ -85,7 +85,7 @@ export default async function RootLayout({
 
                     <Footer services={footerServices} />
 
-                    {/* <WhatsAppFloat /> */}
+                    <WhatsAppFloat />
 
                 </ModuraPageLoader>
 

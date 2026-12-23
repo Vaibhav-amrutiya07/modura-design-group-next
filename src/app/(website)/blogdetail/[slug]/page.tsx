@@ -266,7 +266,7 @@ export default async function BlogDetailPage({
 
   return (
     <>
-    <BlogDetailJsonLd slug={slug} />
+    {/* <BlogDetailJsonLd slug={slug} /> */}
       <BlogDetailClient key={slug} currentBlog={currentBlog} />
     </>
   );
