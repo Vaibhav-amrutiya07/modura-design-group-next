@@ -31,7 +31,7 @@ export default async function CompanyPage() {
     .sort((a,b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()).slice(0,3);
   return (
     <>
-      <SeoJsonLd pageKey="company" />
+      {/* <SeoJsonLd pageKey="company" /> */}
 
       <CompanyClient faqs={faqs} certifications={certifications} companyBlogs={companyBlogs} teamMembers={teamMembers} />
     </>

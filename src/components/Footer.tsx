@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useLayoutEffect, useRef } from 'react';
 import { FiPhone, FiMail, FiMapPin, FiArrowUpRight, FiArrowUp } from 'react-icons/fi';
 
-import { FaLinkedinIn, FaInstagram, FaFacebookF } from 'react-icons/fa6';
+import { FaLinkedinIn, FaInstagram, FaFacebookF, FaXTwitter } from 'react-icons/fa6';
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -282,11 +282,37 @@ const Footer = ({ services }: { services: FooterService[] }) => {
                         {/* SOCIAL */}
 
                         <div className="social-wrapper mt-7 flex gap-5">
-                            <FaLinkedinIn className="social-icon text-modura-gray-300 hover:text-modura-secondary-light cursor-pointer text-[19px] transition-all hover:-translate-y-1" />
 
-                            <FaInstagram className="social-icon text-modura-gray-300 hover:text-modura-secondary-light cursor-pointer text-[19px] transition-all hover:-translate-y-1" />
+                            {/* Twitter (X) */}
+                            <a
+                                href="https://x.com/moduradesign"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Twitter"
+                            >
+                                <FaXTwitter className="social-icon text-modura-gray-300 hover:text-modura-secondary-light cursor-pointer text-[19px] transition-all hover:-translate-y-1" />
+                            </a>
 
-                            <FaFacebookF className="social-icon text-modura-gray-300 hover:text-modura-secondary-light cursor-pointer text-[19px] transition-all hover:-translate-y-1" />
+                            {/* Instagram */}
+                            <a
+                                href="https://www.instagram.com/moduradesignandengineering/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Instagram"
+                            >
+                                <FaInstagram className="social-icon text-modura-gray-300 hover:text-modura-secondary-light cursor-pointer text-[19px] transition-all hover:-translate-y-1" />
+                            </a>
+
+                            {/* Facebook */}
+                            <a
+                                href="https://www.facebook.com/moduradesignandengineering"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Facebook"
+                            >
+                                <FaFacebookF className="social-icon text-modura-gray-300 hover:text-modura-secondary-light cursor-pointer text-[19px] transition-all hover:-translate-y-1" />
+                            </a>
+
                         </div>
                     </div>
                 </div>

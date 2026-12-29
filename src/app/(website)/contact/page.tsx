@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 import ContactClient from "./ContactClient";
 
-import SeoJsonLd from "@/components/SeoJsonLd";
+// import SeoJsonLd from "@/components/SeoJsonLd";
 
 import { generateSeoMetadata } from "@/lib/seo";
 
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function ContactPage() {
   return (
     <>
-      <SeoJsonLd pageKey="contact-us" />
+      {/* <SeoJsonLd pageKey="contact-us" /> */}
 
       <ContactClient />
     </>

@@ -348,6 +348,7 @@ export default function BlogDetailClient({ currentBlog }: { currentBlog: BlogDet
                             alt={currentBlog.title}
                             fill
                             priority
+                            unoptimized
                             sizes="100vw"
                             className="object-cover"
                         />

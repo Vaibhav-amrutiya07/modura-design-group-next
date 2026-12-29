@@ -23,7 +23,7 @@ export default async function BlogPage() {
   const blogs = Array.isArray(data?.items) ? data.items : [];
   return (
     <>
-      <SeoJsonLd pageKey="blog" />
+      {/* <SeoJsonLd pageKey="blog" /> */}
 
       <BlogClient initialBlogs={blogs} initialTotalPages={data?.pagination?.totalPages ?? 1} />
     </>
