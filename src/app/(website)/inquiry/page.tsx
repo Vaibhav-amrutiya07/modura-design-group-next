@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function InquiryPage() {
   return (
     <>
-      <SeoJsonLd pageKey="inquiry" />
+      {/* <SeoJsonLd pageKey="inquiry" /> */}
 
       <InquiryClient />
     </>

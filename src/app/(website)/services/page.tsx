@@ -22,7 +22,7 @@ export default async function ServicesPage() {
   const services = await getPublicList<ServiceItem>("services");
   return (
     <>
-      <SeoJsonLd pageKey="services" />
+      {/* <SeoJsonLd pageKey="services" /> */}
 
       <ServicesClient services={services} />
     </>

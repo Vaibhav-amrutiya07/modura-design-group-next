@@ -3,7 +3,7 @@ import type { HomeData } from "./HomeClient";
 import type { Metadata } from "next";
 
 import HomeClient from "./HomeClient";
-import SeoJsonLd from "@/components/SeoJsonLd";
+// import SeoJsonLd from "@/components/SeoJsonLd";
 import { generateSeoMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
@@ -24,7 +24,7 @@ export default async function HomePage() {
   };
   return (
     <>
-      <SeoJsonLd pageKey="home" />
+      {/* <SeoJsonLd pageKey="home" /> */}
       <HomeClient homeData={homeData} />
     </>
   );

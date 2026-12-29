@@ -2,7 +2,8 @@ import Link from 'next/link';
 
 import { FiMail, FiPhone, FiArrowUpRight } from 'react-icons/fi';
 
-import { FaLinkedinIn, FaInstagram } from 'react-icons/fa6';
+import { FaLinkedinIn, FaInstagram, FaXTwitter } from 'react-icons/fa6';
+import { FaFacebookF } from 'react-icons/fa';
 
 export default function Topbar() {
     return (
@@ -77,24 +78,41 @@ export default function Topbar() {
 
                         {/* SOCIAL MEDIA */}
                         <div className="bg-modura-primary-light flex h-full items-center">
-                            {/* LINKEDIN */}
+                            {/* TWITTER (X) */}
                             <Link
-                                href="#"
-                                aria-label="LinkedIn"
+                                href="https://x.com/moduradesign"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Twitter (X)"
                                 className="group border-modura-secondary-dark text-modura-white hover:bg-modura-white hover:text-modura-primary relative flex h-full w-[44px] items-center justify-center border-r text-[16px]"
                             >
-                                <FaLinkedinIn className="transition-transform duration-300 group-hover:-translate-y-0.5" />
+                                <FaXTwitter className="transition-transform duration-300 group-hover:-translate-y-0.5" />
 
                                 <span className="bg-modura-secondary-light absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-300 group-hover:w-full" />
                             </Link>
 
                             {/* INSTAGRAM */}
                             <Link
-                                href="#"
+                                href="https://www.instagram.com/moduradesignandengineering/"
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 aria-label="Instagram"
                                 className="group border-modura-secondary-dark text-modura-white hover:bg-modura-white hover:text-modura-primary relative flex h-full w-[44px] items-center justify-center border-r text-[16px]"
                             >
                                 <FaInstagram className="transition-transform duration-300 group-hover:-translate-y-0.5" />
+
+                                <span className="bg-modura-secondary-light absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-300 group-hover:w-full" />
+                            </Link>
+
+                            {/* FACEBOOK */}
+                            <Link
+                                href="https://www.facebook.com/moduradesignandengineering"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Facebook"
+                                className="group border-modura-secondary-dark text-modura-white hover:bg-modura-white hover:text-modura-primary relative flex h-full w-[44px] items-center justify-center border-r text-[16px]"
+                            >
+                                <FaFacebookF className="transition-transform duration-300 group-hover:-translate-y-0.5" />
 
                                 <span className="bg-modura-secondary-light absolute bottom-0 left-0 h-[2px] w-0 transition-all duration-300 group-hover:w-full" />
                             </Link>

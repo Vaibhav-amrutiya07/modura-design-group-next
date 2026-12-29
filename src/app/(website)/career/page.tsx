@@ -22,7 +22,7 @@ export default async function CareerPage() {
   const positions = await getPublicList<CareerPosition>("careers");
   return (
     <>
-      <SeoJsonLd pageKey="career" />
+      {/* <SeoJsonLd pageKey="career" /> */}
 
       <CareerClient positions={positions} />
     </>
